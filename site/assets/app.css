@@ -30,13 +30,14 @@ select, input[type=text], input[type=password], input[type=date], input[type=num
 select { padding-right: 28px; }
 textarea { width: 100%; min-height: 84px; resize: vertical; }
 main { max-width: 880px; margin: 0 auto; padding: 8px 16px 24px; display: grid; gap: 14px; }
+main > * { min-width: 0; }
 .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; }
 .card-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 8px; flex-wrap: wrap; }
 .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 .banner { background: #fff7e6; border: 1px solid #fde3a7; color: #7a4d00; padding: 10px 14px; border-radius: 12px; }
 
 a.btn { text-decoration: none; color: inherit; display: inline-flex; align-items: center; }
-.btn { border: 1px solid var(--line); background: var(--card); border-radius: 10px; padding: 10px 16px; min-height: 44px; cursor: pointer; font-weight: 600; }
+.btn { white-space: nowrap; border: 1px solid var(--line); background: var(--card); border-radius: 10px; padding: 10px 16px; min-height: 44px; cursor: pointer; font-weight: 600; }
 .btn:hover { background: #f3f4f6; }
 .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
 .btn.primary:hover { background: #126b3d; }
@@ -55,7 +56,7 @@ a.btn { text-decoration: none; color: inherit; display: inline-flex; align-items
 .hero-class { font-weight: 600; color: var(--muted); font-size: .92rem; }
 .hero-when { margin-top: 6px; font-weight: 600; }
 .hero-subject { font-size: 1.6rem; font-weight: 700; margin-top: 2px; }
-.hero-status { font-size: clamp(2.2rem, 7vw, 3.4rem); font-weight: 800; letter-spacing: -0.02em; margin-top: 6px; line-height: 1.1; }
+.hero-status { word-break: keep-all; font-size: clamp(1.8rem, 8vw, 3.4rem); font-weight: 800; letter-spacing: -0.02em; margin-top: 6px; line-height: 1.1; }
 .hero-note { margin-top: 8px; }
 .hero-title { font-size: 1.5rem; font-weight: 700; margin-top: 6px; }
 .hero-empty { padding: 18px 4px; font-size: 1.1rem; }
@@ -145,3 +146,45 @@ table.week .mark { display: block; font-size: .7rem; font-weight: 700; opacity: 
 .check { display: flex; gap: 8px; align-items: center; min-height: 40px; }
 .check input { width: 20px; height: 20px; }
 .list li.dirty { background: #fffbeb; }
+
+/* ---------- 스마트폰 ---------- */
+@media (max-width: 600px) {
+  .topbar { padding: 14px 12px 6px; }
+  main { padding: 6px 12px 20px; gap: 12px; }
+  .card { padding: 14px 12px; }
+  h1 { font-size: 1.15rem; word-break: keep-all; }
+  .hero { padding: 18px 16px 20px; }
+  .hero-subject { font-size: 1.35rem; }
+  .class-pick select { padding: 8px 26px 8px 10px; }
+
+  /* 학생: 이번 주 표가 화면 안에 들어오게 */
+  table.week { min-width: 0; border-spacing: 3px; }
+  table.week td { font-size: .8rem; padding: 6px 1px; height: 46px; word-break: keep-all; }
+  table.week tbody th { width: 18px; }
+  table.week .mark { font-size: .64rem; }
+
+  /* 관리자: 탭은 한 줄로 밀어서 보기 */
+  .admin-nav { flex-wrap: nowrap; overflow-x: auto; margin: 0 -12px; padding: 0 12px 2px; scrollbar-width: none; }
+  .admin-nav::-webkit-scrollbar { display: none; }
+  .admin-nav button { flex: none; }
+  .card-head { align-items: stretch; flex-direction: column; }
+  .card-head .row { display: grid; grid-template-columns: 1fr 1fr; }
+  .card-head select, .card-head input { width: 100%; }
+
+  /* 관리자: 매주 설정 표를 화면 폭에 맞춤 */
+  .grid-editor { min-width: 0; border-spacing: 3px; }
+  .grid-editor tbody th { width: 34px; font-size: .78rem; }
+  .grid-editor tbody th .small { font-size: .64rem; }
+  .slot { min-height: 54px; padding: 4px 1px; border-radius: 8px; }
+  .slot .s-subj { font-size: .78rem; word-break: keep-all; line-height: 1.2; }
+  .slot .s-meta, .wide-only { display: none; }
+  .slot .s-state { font-size: .68rem; }
+
+  /* 관리자: 날짜별 변경은 위아래로 */
+  .date-list li { flex-direction: column; align-items: stretch; gap: 8px; }
+  .seg { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 6px; }
+  .seg .btn { min-height: 40px; }
+
+  .list li { align-items: flex-start; }
+}
+.nowrap { white-space: nowrap; }

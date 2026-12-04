@@ -173,7 +173,7 @@ async function renderWeekly() {
       const meta = S.target.type === "class" ? items[0].lesson.t || "" : "";
       rows += `<td><button class="slot ${cls}${dirty ? " dirty" : ""}" data-keys="${keys.join(",")}" data-subj="${esc(items.map((i) => i.lesson.s).join(","))}" data-val="${val}">
         <span class="s-subj">${esc(label)}</span><span class="s-meta">${esc(meta)}</span>
-        <span class="s-state">${val === null ? `기본(${def})` : stateLabel(val)}</span></button></td>`;
+        <span class="s-state">${val === null ? `기본<span class="wide-only">(${def})</span>` : stateLabel(val)}</span></button></td>`;
     }
     rows += `</tr>`;
   }
@@ -252,10 +252,10 @@ async function renderDate() {
         items += `<li class="${S.pending.has(k) ? "dirty" : ""}">
           <div><b>${p}교시</b> ${S.target.type === "teacher" ? `${g}학년 ${c}반 · ` : ""}${esc(lesson.s)}
             <div class="muted small">매주 설정: ${base.allowed ? "가능" : "불가"}${base.source === "default" ? "(기본)" : ""}${lesson.t && S.target.type === "class" ? ` · ${esc(lesson.t)}` : ""}</div></div>
-          <div class="row">${seg(null, "매주 설정대로")}${seg(true, "가능")}${seg(false, "불가")}</div></li>`;
+          <div class="row seg">${seg(null, "매주 설정대로")}${seg(true, "가능")}${seg(false, "불가")}</div></li>`;
       }
     }
-    body = items ? `<ul class="list">${items}</ul>` : `<p class="muted">이 날 수업이 없습니다.</p>`;
+    body = items ? `<ul class="list date-list">${items}</ul>` : `<p class="muted">이 날 수업이 없습니다.</p>`;
   }
   $("tab").innerHTML = `
     <div class="card-head"><h2>날짜별 변경</h2><div class="row">

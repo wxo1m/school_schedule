@@ -201,7 +201,7 @@ function renderWeek(now) {
     });
     html += `</tr>`;
   }
-  html += `</tbody></table></div><p class="muted small pad"><span class="key ok"></span>사용 가능 · <span class="key ban"></span>사용 불가 (선생님 지정) · <span class="key def"></span>기본 불가</p>`;
+  html += `</tbody></table></div><p class="muted small pad"><span class="nowrap"><span class="key ok"></span>사용 가능</span> · <span class="nowrap"><span class="key ban"></span>사용 불가(선생님 지정)</span> · <span class="nowrap"><span class="key def"></span>기본 불가</span></p>`;
   $("schedule").innerHTML = html;
 }
 
