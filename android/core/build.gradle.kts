@@ -12,3 +12,8 @@ android {
     }
 }
 kotlin { compilerOptions { jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17) } }
+dependencies {
+    testImplementation("junit:junit:4.13.2")
+    // 안드로이드 org.json은 단위 테스트에서 비어 있으므로 실제 구현을 씀
+    testImplementation("org.json:json:20240303")
+}

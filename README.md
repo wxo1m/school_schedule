@@ -30,3 +30,16 @@
 ## 아이패드 알림
 
 iPadOS 16.4 이상에서, 사파리 **공유 → 홈 화면에 추가** 후 홈 화면 앱에서 **알림 받기**를 눌러야 합니다.
+
+## 갤럭시 앱 (APK)
+
+`android/` 폴더에 휴대폰 앱과 갤럭시 워치 앱이 있습니다. `android/**` 를 바꾸면 GitHub Actions가
+빌드해 [릴리스 app-latest](https://github.com/wxo1m/school_schedule/releases/tag/app-latest)에 올립니다.
+
+| 파일 | 설치 대상 | 하는 일 |
+| --- | --- | --- |
+| `padtime-phone.apk` | 갤럭시 휴대폰·탭 | 학생 화면 + 선생님이 불가로 정한 수업 전 알림, 선생님 공지 알림 (워치에도 함께 표시) |
+| `padtime-watch.apk` | 갤럭시 워치4 이후 (Wear OS 3+) | 지금 수업의 전자기기 사용 여부, 오늘 시간표 |
+
+- 앱 알림은 15분마다 받아 온 설정으로 기기에 미리 걸어 둡니다. 선생님 공지는 최대 15분 늦게 올 수 있습니다.
+- 서명 키(`android/signing/padtime.jks`)는 학교 안 직접 설치용입니다. Play 스토어에 올리려면 새 키로 바꾸세요.
