@@ -173,6 +173,10 @@ def main():
         json.dump(result, f, ensure_ascii=False, separators=(",", ":"))
 
     print(f"status={result['status']} weeks={len(result.get('weeks', []))} changed={changed}")
+    for c in result.get("candidates", [])[:5]:
+        print(f"  후보: {c['name']} ({c['region']}) code={c['code']}")
+    for w in result.get("weeks", []):
+        print(f"  주 시작 {w['start']}: {len(w['classes'])}개 반")
     if os.environ.get("GITHUB_OUTPUT"):
         with open(os.environ["GITHUB_OUTPUT"], "a") as f:
             f.write(f"changed={'true' if changed else 'false'}\n")
