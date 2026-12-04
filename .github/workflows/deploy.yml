@@ -1,0 +1,70 @@
+name: 시간표 동기화 및 사이트 배포
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  schedule:
+    # 한국시간 평일 06:00~18:30, 30분마다 (UTC 기준)
+    - cron: "*/30 21-23 * * 0-4"
+    - cron: "*/30 0-9 * * 1-5"
+    # 주말에는 하루 두 번 (다음 주 시간표 확인)
+    - cron: "17 0,9 * * 0,6"
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+env:
+  # 공개해도 되는 값입니다 (publishable key). 비밀 키는 여기에 넣지 마세요.
+  SUPABASE_URL: https://zwpiqnsbfkmokigqbznh.supabase.co
+  SUPABASE_KEY: sb_publishable_7Yp37QLRwpEwRXufdU72ug_zcWG8p8c
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    outputs:
+      changed: ${{ steps.sync.outputs.changed }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: scripts/requirements.txt
+
+      - run: pip install -r scripts/requirements.txt
+
+      - name: 지금 배포된 시간표 받기 (컴시간 접속 실패 시 유지용)
+        run: |
+          curl -fsSL "https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/data/timetable.json" \
+            -o "$RUNNER_TEMP/previous.json" || echo '{}' > "$RUNNER_TEMP/previous.json"
+
+      - name: 컴시간알리미에서 시간표 받기
+        id: sync
+        run: python scripts/sync_timetable.py site/data/timetable.json "$RUNNER_TEMP/previous.json"
+
+      - uses: actions/configure-pages@v5
+        if: steps.sync.outputs.changed == 'true' || github.event_name != 'schedule'
+
+      - uses: actions/upload-pages-artifact@v3
+        if: steps.sync.outputs.changed == 'true' || github.event_name != 'schedule'
+        with:
+          path: site
+
+  deploy:
+    needs: build
+    if: needs.build.outputs.changed == 'true' || github.event_name != 'schedule'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

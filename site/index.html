@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>패드 사용 시간</title>
+  <meta name="theme-color" content="#f6f7f9">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="패드 시간">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="assets/app.css">
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <h1 id="school">패드 사용 시간</h1>
+      <p id="today" class="muted"></p>
+    </div>
+    <div class="class-pick">
+      <label class="sr-only" for="grade">학년</label>
+      <select id="grade"></select>
+      <label class="sr-only" for="classNo">반</label>
+      <select id="classNo"></select>
+    </div>
+  </header>
+
+  <main>
+    <div id="notice" class="banner" hidden></div>
+
+    <section id="hero" class="hero" aria-live="polite"></section>
+
+    <section id="announcements"></section>
+
+    <section class="card">
+      <div class="card-head">
+        <div class="tabs" role="tablist">
+          <button role="tab" id="tabToday" aria-selected="true">오늘</button>
+          <button role="tab" id="tabWeek" aria-selected="false">이번 주</button>
+        </div>
+      </div>
+      <div id="schedule"></div>
+    </section>
+
+    <section class="card" id="pushCard">
+      <h2>알림</h2>
+      <p class="muted" id="pushText">수업 시작 전에 이번 시간 패드 사용 여부를 알려 드려요.</p>
+      <div class="row">
+        <button id="pushBtn" class="btn primary">알림 받기</button>
+      </div>
+      <div id="iosHelp" class="help" hidden>
+        <strong>아이패드·아이폰에서 알림을 받으려면</strong>
+        <ol>
+          <li>사파리 주소창 옆 <b>공유</b> 버튼을 누르세요.</li>
+          <li><b>홈 화면에 추가</b>를 누르세요.</li>
+          <li>홈 화면에 생긴 <b>패드 시간</b> 앱을 열고 <b>알림 받기</b>를 누르세요.</li>
+        </ol>
+        <p class="muted">iPadOS 16.4 이상에서 쓸 수 있어요.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <span id="source" class="muted"></span>
+    <a href="admin.html" class="muted">선생님</a>
+  </footer>
+
+  <script type="module" src="assets/student.js"></script>
+</body>
+</html>

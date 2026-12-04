@@ -1,0 +1,3 @@
+# 컴시간알리미 파서 (MIT, https://pypi.org/project/pycomcigan/)
+# 컴시간 쪽이 바뀌면 라이브러리 업데이트로 고쳐지는 경우가 많아 2.x 전까지 최신 버전을 받습니다.
+pycomcigan>=1.4.10,<2
