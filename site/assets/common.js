@@ -105,6 +105,13 @@ export function decide({ settings, rules, overrides }, ymd, g, c, p) {
   return { allowed: !!settings.default_allowed, note: null, source: "default" };
 }
 
+/** 화면 표시용 구분: ok(초록 가능) / ban(빨강 불가: 선생님이 정한 불가) / def(회색 기본 불가) */
+export function kindOf(d) {
+  if (d.allowed) return "ok";
+  return d.source === "default" ? "def" : "ban";
+}
+export const KIND_LABEL = { ok: "사용 가능", ban: "사용 불가", def: "기본 불가" };
+
 export function esc(s) {
   return String(s ?? "").replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
 }

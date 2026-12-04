@@ -1,5 +1,5 @@
 // 웹 푸시 발송 함수
-//  - mode "auto":   pg_cron이 1분마다 호출. 수업 시작 N분 전에 반별로 "패드 사용 가능/불가" 알림.
+//  - mode "auto":   pg_cron이 1분마다 호출. 선생님이 "불가"로 정한 수업 시작 N분 전에 반별 알림.
 //  - mode "manual": 관리자가 직접 작성한 알림 (관리자 토큰 필요).
 //  - mode "test":   학생이 알림 설정 직후 받는 확인 알림 (등록된 구독에만).
 import webpush from "npm:web-push@3.6.7";
@@ -112,10 +112,10 @@ async function autoMode() {
   ]);
   const decide = (g: number, c: number, p: number) => {
     const o = overrides.find((x) => x.grade === g && x.class_no === c && x.period === p);
-    if (o) return { allowed: o.allowed, note: o.note };
+    if (o) return { allowed: o.allowed, note: o.note, set: true };
     const r = rules.find((x) => x.grade === g && x.class_no === c && x.period === p);
-    if (r) return { allowed: r.allowed, note: r.note };
-    return { allowed: Boolean(settings.default_allowed), note: null };
+    if (r) return { allowed: r.allowed, note: r.note, set: true };
+    return { allowed: Boolean(settings.default_allowed), note: null, set: false };
   };
 
   const byClass = new Map<string, Sub[]>();
@@ -131,15 +131,11 @@ async function autoMode() {
     const lesson = day?.[period - 1];
     if (!lesson?.s) continue;
     const cur = decide(g, c, period);
-    const prevLesson = day?.[period - 2];
-    const prevAllowed = prevLesson?.s ? decide(g, c, period - 1).allowed : false;
-    if (!cur.allowed && !prevAllowed) continue; // 계속 사용 불가인 경우는 알리지 않음
+    // 선생님이 직접 "불가"로 정한 수업(빨강)만 알림. 기본 불가·사용 가능은 알리지 않음.
+    if (cur.allowed || !cur.set) continue;
     if (!(await rpc<boolean>("push_claim", { p_key: `auto:${now.ymd}:${key}:${period}` }))) continue;
-    const title = cur.allowed
-      ? `${period}교시 ${lesson.s} · 패드 사용 가능`
-      : `${period}교시 ${lesson.s} · 패드 사용 불가`;
-    const body = (cur.allowed ? "이번 시간에는 패드를 사용할 수 있어요." : "패드를 정리해 주세요.")
-      + (cur.note ? ` (${cur.note})` : "");
+    const title = `${period}교시 ${lesson.s} · 패드 사용 불가`;
+    const body = "이번 시간에는 패드를 사용할 수 없어요. 패드를 정리해 주세요." + (cur.note ? ` (${cur.note})` : "");
     results[key] = await sendAll(list, { title, body, url: SITE_URL, tag: `period-${period}` });
   }
   return { period, results };

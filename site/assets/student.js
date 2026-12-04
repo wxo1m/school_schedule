@@ -1,6 +1,6 @@
 import {
   DAY_NAMES, select, rpc, callPush, loadTimetable, loadSettings, kstNow, toMin, fromMin,
-  addDays, weekFor, classList, decide, esc, formatDate, toast,
+  addDays, weekFor, classList, decide, kindOf, KIND_LABEL, esc, formatDate, toast,
 } from "./common.js";
 
 const $ = (id) => document.getElementById(id);
@@ -73,8 +73,8 @@ function lessonsFor(ymd) {
 }
 
 function statusChip(d, small = false) {
-  const label = d.allowed ? "사용 가능" : "사용 불가";
-  return `<span class="chip ${d.allowed ? "ok" : "no"}${small ? " sm" : ""}">${d.allowed ? "●" : "■"} ${label}</span>`;
+  const k = kindOf(d);
+  return `<span class="chip ${k}${small ? " sm" : ""}">${k === "ok" ? "●" : k === "ban" ? "✕" : "■"} ${KIND_LABEL[k]}</span>`;
 }
 
 function render() {
@@ -137,12 +137,14 @@ function renderHero(now) {
   const when = current
     ? `지금 ${p}교시 · ${fromMin(s)}~${fromMin(s + len)}`
     : `다음 ${p}교시 · ${fromMin(s)} 시작 (${s - now.minutes}분 후)`;
-  $("hero").className = `hero ${d.allowed ? "ok" : "no"}`;
+  const k = kindOf(d);
+  $("hero").className = `hero ${k}`;
   $("hero").innerHTML = `
     ${head}
     <div class="hero-when">${esc(when)}</div>
     <div class="hero-subject">${esc(l.s)}${l.r ? ` <span class="tag">변경</span>` : ""}</div>
-    <div class="hero-status">${d.allowed ? "패드 사용 가능" : "패드 사용 불가"}</div>
+    <div class="hero-status">${k === "ok" ? "패드 사용 가능" : "패드 사용 불가"}</div>
+    ${k === "def" ? `<div class="hero-note">따로 허용되지 않은 수업이에요. (기본 불가)</div>` : ""}
     ${d.note ? `<div class="hero-note">${esc(d.note)}</div>` : ""}`;
 }
 
@@ -194,11 +196,12 @@ function renderWeek(now) {
       const ymd = addDays(week.start, i);
       if (!l) { html += `<td></td>`; return; }
       const d = decide(ctx, ymd, my.g, my.c, p);
-      html += `<td class="cell ${d.allowed ? "ok" : "no"}" title="${d.allowed ? "사용 가능" : "사용 불가"}">${esc(l.s)}<span class="mark">${d.allowed ? "가능" : "불가"}</span></td>`;
+      const k = kindOf(d);
+      html += `<td class="cell ${k}" title="${KIND_LABEL[k]}">${esc(l.s)}<span class="mark">${{ ok: "가능", ban: "불가", def: "기본" }[k]}</span></td>`;
     });
     html += `</tr>`;
   }
-  html += `</tbody></table></div><p class="muted small pad">초록색: 패드 사용 가능 · 회색: 사용 불가</p>`;
+  html += `</tbody></table></div><p class="muted small pad"><span class="key ok"></span>사용 가능 · <span class="key ban"></span>사용 불가 (선생님 지정) · <span class="key def"></span>기본 불가</p>`;
   $("schedule").innerHTML = html;
 }
 
@@ -256,8 +259,8 @@ async function updatePushUI() {
   btn.textContent = sub ? "알림 끄기" : "알림 받기";
   btn.className = sub ? "btn" : "btn primary";
   text.textContent = sub
-    ? `${my ? `${my.g}학년 ${my.c}반 ` : ""}알림을 받고 있어요. 수업 시작 전에 패드 사용 여부를 알려 드려요.`
-    : "수업 시작 전에 이번 시간 패드 사용 여부를 알려 드려요.";
+    ? `${my ? `${my.g}학년 ${my.c}반 ` : ""}알림을 받고 있어요. 패드 사용 불가인 수업 전에 알려 드려요.`
+    : "선생님이 패드 사용 불가로 정한 수업 전에 알려 드려요.";
 }
 
 $("pushBtn").onclick = async () => {

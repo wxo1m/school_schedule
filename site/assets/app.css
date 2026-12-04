@@ -48,8 +48,10 @@ a.btn { text-decoration: none; color: inherit; display: inline-flex; align-items
 .hero { border-radius: 22px; padding: 22px 22px 24px; background: var(--card); border: 1px solid var(--line); }
 .hero.ok { background: var(--ok-bg); border-color: #b7ebc6; }
 .hero.ok .hero-status { color: var(--ok); }
-.hero.no { background: var(--no-bg); border-color: #d9dde3; }
-.hero.no .hero-status { color: var(--no); }
+.hero.def { background: var(--no-bg); border-color: #d9dde3; }
+.hero.def .hero-status { color: var(--no); }
+.hero.ban { background: #fde8e8; border-color: #f3b4b4; }
+.hero.ban .hero-status { color: var(--danger); }
 .hero-class { font-weight: 600; color: var(--muted); font-size: .92rem; }
 .hero-when { margin-top: 6px; font-weight: 600; }
 .hero-subject { font-size: 1.6rem; font-weight: 700; margin-top: 2px; }
@@ -62,7 +64,8 @@ a.btn { text-decoration: none; color: inherit; display: inline-flex; align-items
 /* chips */
 .chip { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; padding: 6px 10px; border-radius: 999px; font-weight: 700; font-size: .88rem; }
 .chip.ok { background: var(--ok-bg); color: var(--ok); }
-.chip.no { background: var(--no-bg); color: var(--no); }
+.chip.def { background: var(--no-bg); color: var(--no); }
+.chip.ban { background: #fde8e8; color: var(--danger); }
 .chip.sm { padding: 3px 8px; font-size: .78rem; }
 
 /* tabs */
@@ -88,7 +91,10 @@ table.week th.today { color: var(--accent); }
 table.week tbody th { width: 30px; }
 table.week td { border-radius: 10px; padding: 8px 4px; text-align: center; font-weight: 600; font-size: .92rem; vertical-align: middle; height: 54px; }
 table.week td.ok { background: var(--ok-bg); color: var(--ok); }
-table.week td.no { background: var(--no-bg); color: var(--no); }
+table.week td.def { background: var(--no-bg); color: var(--no); }
+table.week td.ban { background: #fde8e8; color: var(--danger); }
+.key { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 3px; vertical-align: 0; }
+.key.ok { background: #86d6a2; } .key.ban { background: #f19999; } .key.def { background: #cfd5dd; }
 table.week .mark { display: block; font-size: .7rem; font-weight: 700; opacity: .85; }
 
 /* announcements */

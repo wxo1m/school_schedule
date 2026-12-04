@@ -374,7 +374,7 @@ async function renderSettings() {
       <label class="check"><input type="checkbox" id="oDefault" ${st.default_allowed ? "checked" : ""}> 설정하지 않은 수업도 "사용 가능"으로 표시</label>
       <div><button class="btn primary" type="submit">저장</button></div>
     </form>
-    <p class="muted small">자동 알림은 "사용 가능"인 수업 시작 전, 그리고 가능하던 수업이 끝나고 불가로 바뀔 때만 보냅니다.</p>`;
+    <p class="muted small">자동 알림은 선생님이 <b>불가(빨강)</b>로 정한 수업 시작 전에만 보냅니다. 기본 불가·사용 가능 수업은 알림을 보내지 않습니다.</p>`;
   const save = async (p, msg) => {
     try {
       await rpc("admin_update_settings", { p_token: S.token, p }); toast(msg, "ok");
