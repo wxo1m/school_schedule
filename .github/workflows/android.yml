@@ -1,0 +1,52 @@
+name: 안드로이드 앱 빌드 (휴대폰·워치)
+
+on:
+  push:
+    branches: [main]
+    paths: ["android/**", ".github/workflows/android.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.10.2"
+
+      - name: APK 빌드
+        run: gradle -p android :phone:assembleRelease :wear:assembleRelease --no-daemon --stacktrace
+
+      - name: 파일 이름 정리
+        run: |
+          mkdir -p out
+          cp android/phone/build/outputs/apk/release/phone-release.apk out/padtime-phone.apk
+          cp android/wear/build/outputs/apk/release/wear-release.apk out/padtime-watch.apk
+          ls -la out
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: apks
+          path: out/*.apk
+
+      - name: 릴리스(app-latest)에 올리기
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          NOTES="휴대폰: padtime-phone.apk / 갤럭시 워치: padtime-watch.apk (빌드 ${GITHUB_RUN_NUMBER})"
+          if gh release view app-latest >/dev/null 2>&1; then
+            gh release edit app-latest --notes "$NOTES"
+          else
+            gh release create app-latest --title "전자기기 사용 시간 앱" --notes "$NOTES"
+          fi
+          gh release upload app-latest out/*.apk --clobber

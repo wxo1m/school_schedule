@@ -16,7 +16,11 @@ async function loadAll() {
   await loadClassData();
 }
 
+const inApp = typeof window.PadTimeApp !== "undefined";
+function tellApp() { if (inApp && my) { try { window.PadTimeApp.setClass(my.g, my.c); } catch { /* 앱 아님 */ } } }
+
 async function loadClassData() {
+  tellApp();
   if (!my) return render();
   const { ymd } = kstNow();
   const week = weekFor(state.tt, ymd);
@@ -242,6 +246,16 @@ async function refreshPushClass() {
 async function updatePushUI() {
   const btn = $("pushBtn"), text = $("pushText");
   $("iosHelp").hidden = true;
+  if (inApp) {
+    const allowed = (() => { try { return window.PadTimeApp.notificationsAllowed(); } catch { return true; } })();
+    btn.hidden = allowed;
+    btn.textContent = "알림 허용하기"; btn.className = "btn primary";
+    btn.onclick = () => window.PadTimeApp.openNotificationSettings();
+    text.textContent = allowed
+      ? `${my ? `${my.g}학년 ${my.c}반 ` : ""}알림이 켜져 있어요. 선생님이 사용 불가로 정한 수업 전과 선생님 공지를 알려 드려요.`
+      : "알림이 꺼져 있어요. 아래 버튼을 눌러 알림을 허용해 주세요.";
+    return;
+  }
   if (!pushSupported) {
     btn.hidden = true;
     if (isIOS && !isStandalone) { $("iosHelp").hidden = false; text.textContent = "홈 화면에 추가하면 알림을 받을 수 있어요."; }
@@ -293,7 +307,8 @@ $("pushBtn").onclick = async () => {
 };
 
 // ---------- 시작 ----------
-if (pushSupported) navigator.serviceWorker.register("sw.js").catch(() => {});
+if (pushSupported && !inApp) navigator.serviceWorker.register("sw.js").catch(() => {});
+if (!inApp && /Android/i.test(navigator.userAgent)) $("androidApp").hidden = false;
 loadAll().catch((e) => { $("hero").innerHTML = `<div class="hero-empty">${esc(e.message)}</div>`; }).finally(updatePushUI);
 setInterval(render, 30 * 1000);
 setInterval(() => loadAll().catch(() => {}), 5 * 60 * 1000);
