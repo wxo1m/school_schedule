@@ -173,6 +173,8 @@ def main():
         json.dump(result, f, ensure_ascii=False, separators=(",", ":"))
 
     print(f"status={result['status']} weeks={len(result.get('weeks', []))} changed={changed}")
+    if result.get("school"):
+        print(f"  학교: {result['school']['name']} ({result['school']['region']}) code={result['school']['code']}")
     for c in result.get("candidates", [])[:5]:
         print(f"  후보: {c['name']} ({c['region']}) code={c['code']}")
     for w in result.get("weeks", []):

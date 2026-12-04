@@ -343,9 +343,20 @@ async function renderSettings() {
   }[tt.status] || tt.status;
   const cands = (tt.candidates || []).map((c) =>
     `<li><span>${esc(c.name)} <span class="muted">${esc(c.region)}</span></span><button class="btn small" data-pick='${esc(JSON.stringify(c))}'>이 학교로</button></li>`).join("");
+  const savedName = (st.school_name || "").trim();
+  const syncedName = tt.school?.name || "";
+  const waiting = savedName && (tt.status === "no_school" || tt.status === "pending"
+    || (tt.status === "ok" && syncedName !== savedName && !(st.school_code && tt.school?.code === st.school_code))
+    || ((tt.status === "multiple" || tt.status === "not_found") && st.school_code));
   $("tab").innerHTML = `
     <h2>학교</h2>
-    <p class="small">상태: <b>${statusText}</b>${tt.generated_at ? ` <span class="muted">· ${esc(tt.generated_at.replace("T", " "))} 기준</span>` : ""}</p>
+    ${waiting ? `<div class="banner" style="margin:8px 0">
+      <b>'${esc(savedName)}' 저장됨 · 시간표 반영 대기 중</b><br>
+      평일 낮에는 30분 안에 자동으로 반영됩니다. 바로 반영하려면 아래 버튼을 누르고, GitHub에서 <b>Run workflow</b>를 누르세요.
+      이 화면은 반영되면 저절로 바뀝니다.
+      <div style="margin-top:8px"><a class="btn small" target="_blank" rel="noopener" href="https://github.com/wxo1m/school_schedule/actions/workflows/deploy.yml">지금 반영하기 (GitHub)</a></div>
+    </div>` : ""}
+    <p class="small">상태: <b>${waiting ? "반영 대기 중" : statusText}</b>${tt.generated_at ? ` <span class="muted">· ${esc(tt.generated_at.replace("T", " "))} 기준</span>` : ""}</p>
     ${tt.last_error ? `<p class="small muted">오류 내용: ${esc(tt.last_error)}</p>` : ""}
     <form id="schoolForm" class="row" style="margin:10px 0">
       <input type="text" id="schoolInput" placeholder="예: 한빛중학교" value="${esc(st.school_name || "")}" required style="flex:1;min-width:200px">
@@ -365,10 +376,13 @@ async function renderSettings() {
     </form>
     <p class="muted small">자동 알림은 "사용 가능"인 수업 시작 전, 그리고 가능하던 수업이 끝나고 불가로 바뀔 때만 보냅니다.</p>`;
   const save = async (p, msg) => {
-    try { await rpc("admin_update_settings", { p_token: S.token, p }); toast(msg, "ok"); S.settings = await loadSettings(); }
-    catch (e) { handleError(e); }
+    try {
+      await rpc("admin_update_settings", { p_token: S.token, p }); toast(msg, "ok");
+      if ("school_name" in p) { renderSettings().catch(handleError); watchSync(); } else S.settings = await loadSettings();
+    } catch (e) { handleError(e); }
   };
-  $("schoolForm").onsubmit = (e) => { e.preventDefault(); save({ school_name: $("schoolInput").value }, "학교를 저장했습니다. 다음 동기화 때 반영됩니다."); };
+  if (waiting) watchSync();
+  $("schoolForm").onsubmit = (e) => { e.preventDefault(); save({ school_name: $("schoolInput").value }, "학교를 저장했습니다."); };
   $("tab").querySelectorAll("[data-pick]").forEach((b) => {
     b.onclick = () => { const c = JSON.parse(b.dataset.pick); save({ school_name: c.name, school_region: c.region, school_code: c.code }, `${c.name}(${c.region})로 정했습니다.`); };
   });
@@ -377,6 +391,24 @@ async function renderSettings() {
     save({ lesson_minutes: Number($("oLen").value), notify_before_min: Number($("oBefore").value),
       auto_notify: $("oAuto").checked, default_allowed: $("oDefault").checked }, "저장했습니다.");
   };
+}
+
+// 시간표가 새로 배포되면 학교·설정 화면을 다시 그림
+let syncTimer = null;
+function watchSync() {
+  clearInterval(syncTimer);
+  const before = S.tt.generated_at;
+  syncTimer = setInterval(async () => {
+    if (S.tab !== "settings") { clearInterval(syncTimer); return; }
+    const tt = await loadTimetable().catch(() => null);
+    if (tt && tt.generated_at !== before) {
+      clearInterval(syncTimer);
+      S.tt = tt; showStatus();
+      if (tt.school?.name) $("schoolName").textContent = `${tt.school.name} 패드 사용 시간 관리`;
+      toast("시간표가 반영되었습니다.", "ok");
+      renderSettings().catch(handleError);
+    }
+  }, 20000);
 }
 
 // ---------- 계정 ----------
