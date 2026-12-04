@@ -5,7 +5,7 @@ self.addEventListener("activate", (e) => e.waitUntil(self.clients.claim()));
 self.addEventListener("push", (event) => {
   let data = {};
   try { data = event.data ? event.data.json() : {}; } catch { data = { title: event.data?.text() }; }
-  event.waitUntil(self.registration.showNotification(data.title || "패드 사용 시간", {
+  event.waitUntil(self.registration.showNotification(data.title || "전자기기 사용 시간", {
     body: data.body || "",
     tag: data.tag,
     icon: "icons/icon-192.png",

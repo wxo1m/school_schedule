@@ -21,7 +21,7 @@ async function boot() {
   $("loginView").hidden = true; $("appView").hidden = false;
   $("who").textContent = `${S.me.display_name} (${S.me.username})${S.me.is_owner ? " · 대표 관리자" : ""}`;
   [S.tt, S.settings] = await Promise.all([loadTimetable(), loadSettings()]);
-  if (S.tt.school?.name) $("schoolName").textContent = `${S.tt.school.name} 패드 사용 시간 관리`;
+  if (S.tt.school?.name) $("schoolName").textContent = `${S.tt.school.name} 전자기기 사용 시간 관리`;
   showStatus();
   if (!S.me.is_owner && S.tab === "settings") S.tab = "weekly";
   renderTab();
@@ -303,8 +303,8 @@ async function renderNotify() {
     <p class="muted small">알림을 켠 기기 <b>${total}대</b>에 바로 보냅니다. 학생 화면 위쪽에도 7일 동안 표시됩니다.</p>
     <form id="notifyForm" style="display:grid;gap:10px;margin-top:10px">
       <label class="field"><span>받는 대상</span><select id="nTarget"><option value="">전체</option>${gradeOpts}${classOpts}</select></label>
-      <label class="field"><span>제목</span><input type="text" id="nTitle" maxlength="60" required placeholder="예: 5교시 패드 사용 가능"></label>
-      <label class="field"><span>내용 (선택)</span><textarea id="nBody" maxlength="300" placeholder="예: 과학실로 패드를 가져오세요."></textarea></label>
+      <label class="field"><span>제목</span><input type="text" id="nTitle" maxlength="60" required placeholder="예: 5교시 전자기기 사용 가능"></label>
+      <label class="field"><span>내용 (선택)</span><textarea id="nBody" maxlength="300" placeholder="예: 과학실로 전자기기를 가져오세요."></textarea></label>
       <div class="row"><button class="btn primary" type="submit">보내기</button><span class="muted small" id="nCount"></span></div>
     </form>
     <h2 style="margin-top:22px">보낸 알림</h2>
@@ -404,7 +404,7 @@ function watchSync() {
     if (tt && tt.generated_at !== before) {
       clearInterval(syncTimer);
       S.tt = tt; showStatus();
-      if (tt.school?.name) $("schoolName").textContent = `${tt.school.name} 패드 사용 시간 관리`;
+      if (tt.school?.name) $("schoolName").textContent = `${tt.school.name} 전자기기 사용 시간 관리`;
       toast("시간표가 반영되었습니다.", "ok");
       renderSettings().catch(handleError);
     }

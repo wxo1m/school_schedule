@@ -81,7 +81,7 @@ function render() {
   const tt = state.tt;
   const now = kstNow();
   $("today").textContent = formatDate(now.ymd);
-  if (tt?.school?.name) { $("school").textContent = tt.school.name; document.title = `${tt.school.name} 패드 사용 시간`; }
+  if (tt?.school?.name) { $("school").textContent = tt.school.name; document.title = `${tt.school.name} 전자기기 사용 시간`; }
   $("source").textContent = tt?.generated_at
     ? `시간표 출처: 컴시간알리미 · ${tt.generated_at.slice(5, 16).replace("T", " ")} 확인` : "";
 
@@ -143,7 +143,7 @@ function renderHero(now) {
     ${head}
     <div class="hero-when">${esc(when)}</div>
     <div class="hero-subject">${esc(l.s)}${l.r ? ` <span class="tag">변경</span>` : ""}</div>
-    <div class="hero-status">${k === "ok" ? "패드 사용 가능" : "패드 사용 불가"}</div>
+    <div class="hero-status">${k === "ok" ? "전자기기 사용 가능" : "전자기기 사용 불가"}</div>
     ${k === "def" ? `<div class="hero-note">따로 허용되지 않은 수업이에요. (기본 불가)</div>` : ""}
     ${d.note ? `<div class="hero-note">${esc(d.note)}</div>` : ""}`;
 }
@@ -259,8 +259,8 @@ async function updatePushUI() {
   btn.textContent = sub ? "알림 끄기" : "알림 받기";
   btn.className = sub ? "btn" : "btn primary";
   text.textContent = sub
-    ? `${my ? `${my.g}학년 ${my.c}반 ` : ""}알림을 받고 있어요. 패드 사용 불가인 수업 전에 알려 드려요.`
-    : "선생님이 패드 사용 불가로 정한 수업 전에 알려 드려요.";
+    ? `${my ? `${my.g}학년 ${my.c}반 ` : ""}알림을 받고 있어요. 전자기기 사용 불가인 수업 전에 알려 드려요.`
+    : "선생님이 전자기기 사용 불가로 정한 수업 전에 알려 드려요.";
 }
 
 $("pushBtn").onclick = async () => {

@@ -1,6 +1,6 @@
 {
-  "name": "패드 사용 시간",
-  "short_name": "패드 시간",
+  "name": "전자기기 사용 시간",
+  "short_name": "전자기기 시간",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

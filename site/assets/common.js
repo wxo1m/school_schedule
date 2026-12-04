@@ -95,7 +95,7 @@ export function classList(tt) {
   return [...map.entries()].sort((a, b) => a[0] - b[0]).map(([g, s]) => [g, [...s].sort((a, b) => a - b)]);
 }
 
-/** 패드 사용 여부 판단: 날짜별 변경 > 매주 설정 > 기본값 */
+/** 전자기기 사용 여부 판단: 날짜별 변경 > 매주 설정 > 기본값 */
 export function decide({ settings, rules, overrides }, ymd, g, c, p) {
   const o = overrides.find((x) => x.on_date === ymd && x.grade === g && x.class_no === c && x.period === p);
   if (o) return { allowed: o.allowed, note: o.note, source: "date" };

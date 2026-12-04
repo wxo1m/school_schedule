@@ -134,8 +134,8 @@ async function autoMode() {
     // 선생님이 직접 "불가"로 정한 수업(빨강)만 알림. 기본 불가·사용 가능은 알리지 않음.
     if (cur.allowed || !cur.set) continue;
     if (!(await rpc<boolean>("push_claim", { p_key: `auto:${now.ymd}:${key}:${period}` }))) continue;
-    const title = `${period}교시 ${lesson.s} · 패드 사용 불가`;
-    const body = "이번 시간에는 패드를 사용할 수 없어요. 패드를 정리해 주세요." + (cur.note ? ` (${cur.note})` : "");
+    const title = `${period}교시 ${lesson.s} · 전자기기 사용 불가`;
+    const body = "이번 시간에는 전자기기를 사용할 수 없어요. 전자기기를 정리해 주세요." + (cur.note ? ` (${cur.note})` : "");
     results[key] = await sendAll(list, { title, body, url: SITE_URL, tag: `period-${period}` });
   }
   return { period, results };
@@ -166,7 +166,7 @@ async function testMode(input: Record<string, unknown>) {
   if (!subs.length) return json({ error: "등록된 알림이 없습니다." }, 404);
   return json(await sendAll(subs, {
     title: "알림이 켜졌어요",
-    body: `${subs[0].grade}학년 ${subs[0].class_no}반 패드 사용 알림을 받습니다.`,
+    body: `${subs[0].grade}학년 ${subs[0].class_no}반 전자기기 사용 알림을 받습니다.`,
     url: SITE_URL, tag: "test",
   }));
 }
